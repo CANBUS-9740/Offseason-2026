@@ -14,7 +14,7 @@ public class ResetTurretToPositionCommand extends Command {
 
     @Override
     public void initialize() {
-        turretSubsystem.setMotor(0.2);
+        turretSubsystem.setMotor(-0.2);
     }
 
     @Override
@@ -30,10 +30,8 @@ public class ResetTurretToPositionCommand extends Command {
             double angle;
             if (turretSubsystem.isHardForwardLimitSwitch()) {
               angle = RobotMap.FORAWRD_HARD_LIMIT_SWITCH_ANGLE;
-
             } else if (turretSubsystem.isHardBackwardLimitSwitch()) {
                 angle = RobotMap.BACKWARD_HARD_LIMIT_SWITCH_ANGLE;
-
             } else {
                 angle = RobotMap.FORAWRD_LIMIT_SWITCH_ANGLE;
             }

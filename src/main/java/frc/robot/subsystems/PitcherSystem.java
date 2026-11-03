@@ -16,7 +16,6 @@ import frc.robot.RobotMap;
 import frc.robot.sim.PitcherSim;
 import frc.robot.sim.ShooterSim;
 
-
 public class PitcherSystem extends SubsystemBase {
     private final SparkMax pitchermotor;
 
@@ -33,18 +32,21 @@ public class PitcherSystem extends SubsystemBase {
 
         config.closedLoop.pid(RobotMap.PITCHER_PID.kP, RobotMap.PITCHER_PID.kI, RobotMap.PITCHER_PID.kD)
                 .feedbackSensor(FeedbackSensor.kPrimaryEncoder);
+        config.encoder.positionConversionFactor(1.909091);
+        config.encoder.velocityConversionFactor(1.909091 / 60);
         config.limitSwitch
                 .forwardLimitSwitchType(LimitSwitchConfig.Type.kNormallyOpen)
                 .forwardLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotor)
                 .reverseLimitSwitchType(LimitSwitchConfig.Type.kNormallyOpen)
                 .reverseLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotor);
         config.idleMode(SparkBaseConfig.IdleMode.kBrake);
+        config.inverted(true);
         pitchermotor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
 
         encoder = pitchermotor.getEncoder();
         pidController = pitchermotor.getClosedLoopController();
-        toplimitswitch = pitchermotor.getForwardLimitSwitch();
-        bottomlimitswitch = pitchermotor.getReverseLimitSwitch();
+        toplimitswitch = pitchermotor.getReverseLimitSwitch();
+        bottomlimitswitch = pitchermotor.getForwardLimitSwitch();
 
         if (RobotBase.isSimulation()) {
             sim = new PitcherSim(pitchermotor);
@@ -55,7 +57,7 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public void set(double speed) {
-        pitchermotor.set(speed);
+        pitchermotor.set(-speed);
     }
 
     public boolean isUp() {
@@ -67,11 +69,11 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public double getPositionDegrees() {
-        return encoder.getPosition() * 360;
+        return -encoder.getPosition();
     }
 
     public double getVelocityDegreesPerSecond() {
-        return Math.toDegrees(Units.rotationsPerMinuteToRadiansPerSecond(encoder.getVelocity()));
+        return Math.toDegrees(Units.rotationsPerMinuteToRadiansPerSecond(-encoder.getVelocity()));
     }
 
     public boolean isAtPosition(double angleDegrees) {
@@ -79,7 +81,7 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public void setPositionToPitch(double angleDegrees) {
-        pidController.setSetpoint(angleDegrees, SparkMax.ControlType.kPosition);
+        pidController.setSetpoint(-angleDegrees, SparkMax.ControlType.kPosition);
     }
 
     public void stop() {
@@ -87,13 +89,20 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public double calculateFiringAngleDegrees(double distanceMeters, double firingVelocityRpm) {
+
+        double V = ((firingVelocityRpm*Math.PI*0.0508)/60+(firingVelocityRpm*Math.PI*0.0254)/60)/2;
         double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getZ();
-        double a = (-9.81 * distanceMeters * distanceMeters) / (2 * firingVelocityRpm * firingVelocityRpm);
+        double a = (-9.81 * distanceMeters * distanceMeters) / (2 * V*V);
+
         double b = distanceMeters;
         double c = a - targetHeightMeters;
         double discriminant = Math.pow(b, 2) - (4 * a * c);
+
+
+
         double tanRoot1 = (-b + Math.sqrt(discriminant)) / (2 * a);
         double tanRoot2 = (-b - Math.sqrt(discriminant)) / (2 * a);
+
         double radiant1 = Math.atan(tanRoot1);
         double radiant2 = Math.atan(tanRoot2);
         double degrees1 = Math.toDegrees(radiant1);
@@ -103,23 +112,28 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public double translateFiringAngleToSystemAngle(double angle) {
-        return angle - RobotMap.INITIAL_FIRING_ANGLE_DEGREES;
+        // Converted to match your 90-degree reference frame
+        return 90.0 - angle;
     }
 
     public double translateSystemAngleToFiringAngle(double angle) {
-        return angle + RobotMap.INITIAL_FIRING_ANGLE_DEGREES;
+        // Inverse of system-to-firing angle translation
+        return 90.0 - angle;
     }
 
     @Override
     public void periodic() {
-        // ITS DIAMONDS!! ITS DIAMONDS! ITS DIAMONDS!!!... no its LApeace (W speed). im keeping this.
         SmartDashboard.putNumber("PitcherSystem angleDegrees", getPositionDegrees());
         SmartDashboard.putBoolean("PitcherSystem isUP", isUp());
-        SmartDashboard.putBoolean("PitcherSystem isDOWN", isDown()); // DOWNSYNDROME REFERENCE XD
+        SmartDashboard.putBoolean("PitcherSystem isDOWN", isDown());
     }
 
     @Override
     public void simulationPeriodic() {
         sim.update();
+    }
+
+    public void setPosition(double angleDegrees) {
+        encoder.setPosition(-angleDegrees);
     }
 }

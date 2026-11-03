@@ -3,6 +3,7 @@ package frc.robot;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -15,6 +16,8 @@ import frc.robot.commands.*;
 import frc.robot.sim.BallSim;
 import frc.robot.commands.*;
 import frc.robot.subsystems.*;
+import swervelib.SwerveModule;
+
 import java.util.Optional;
 
 public class Robot extends TimedRobot {
@@ -43,6 +46,7 @@ public class Robot extends TimedRobot {
     private Command stopCollectCommand;
     private boolean isCollecting = false;
     private Command waitUntilNoMoreBallsToShooterCommand;
+    private MovePitcherToPosition movePitcherToPosition;
     private BallSim ballSim;
 
     @Override
@@ -55,6 +59,7 @@ public class Robot extends TimedRobot {
         pitcherSystem = new PitcherSystem();
         shooterSystem = new ShooterSystem();
         feederSubsystem = new FeederSubsystem();
+        movePitcherToPosition = new MovePitcherToPosition(pitcherSystem,20);
 
         if (RobotBase.isSimulation()) {
             ballSim = new BallSim(swerveSystem, gameField);
@@ -88,7 +93,7 @@ public class Robot extends TimedRobot {
 
         autoChooser = new SendableChooser<>();
 
-        operationController.y().onTrue(new InstantCommand(() -> {
+        /*operationController.y().onTrue(new InstantCommand(() -> {
             isCollecting = !isCollecting;
 
             if (isCollecting) {
@@ -96,7 +101,7 @@ public class Robot extends TimedRobot {
             } else {
                 CommandScheduler.getInstance().schedule(stopCollectCommand);
             }
-        }));
+        }));*/
 
 
         // Final operation controller:
@@ -125,6 +130,12 @@ public class Robot extends TimedRobot {
         autoChooser.addOption("right:", groupCommands.autoSideRight());
         autoChooser.addOption("left:", groupCommands.autoSideLeft());
         SmartDashboard.putData("auto chooser", autoChooser);*/
+
+        /*  operationController.a().onTrue(new MovePitcherToPosition(pitcherSystem, 10));
+        operationController.y().onTrue(new MovePitcherToPosition(pitcherSystem, 20));
+        operationController.x().onTrue(new MoveTurretToPositionCommand(turretSubsystem, 45));
+        operationController.b().onTrue(new MoveTurretToPositionCommand(turretSubsystem, -45));
+        operationController.rightBumper().onTrue(new ShootAtRequiredSpeed(shooterSystem, 2000));*/
     }
 
     @Override
@@ -137,15 +148,14 @@ public class Robot extends TimedRobot {
             LimelightHelpers.PoseEstimate posCam = poseOpt.get();
             swerveSystem.addVisionMeasurement(posCam);
         }
+        double turretToHub = gameField.calculateTurretAngleToHubDegrees();
+        Pose2d pose = swerveSystem.getPose();
+        Pose2d turret = new Pose2d(pose.getTranslation(), Rotation2d.fromDegrees(turretToHub));
+        swerveSystem.getField().getObject("TurretToHub").setPose(turret);
 
-        Pose2d pose2d = new Pose2d(2, 3.5, Rotation2d.fromDegrees(147));
-        double turretAngleToHub = gameField.calculateTurretAngleToHubDegrees(pose2d);
-        SmartDashboard.putNumber("TurretToHubAngle", turretAngleToHub);
-
-        Pose2d hubPose = new Pose2d(gameField.hubPosition(), Rotation2d.kZero);
-        swerveSystem.getField().getObject("Hub").setPose(hubPose);
-        Pose2d turretPose = new Pose2d(pose2d.getX(), pose2d.getY(), Rotation2d.fromDegrees(turretAngleToHub + pose2d.getRotation().getDegrees()));
-        swerveSystem.getField().getObject("Turret").setPose(turretPose);
+        SmartDashboard.putNumber("postionHUB",turretToHub);
+        SmartDashboard.putNumber("DistanceToHub", gameField.getDistanceToHub(swerveSystem.getPose()));
+        SmartDashboard.putNumber("ShootAngle", pitcherSystem.calculateFiringAngleDegrees(gameField.getDistanceToHub(swerveSystem.getPose()), 5000));
     }
 
     @Override
@@ -175,13 +185,28 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
+        //swerveSystem.drive(new ChassisSpeeds(0.5, 0, 0));
+        //swerveSystem.swerveDrive.getModules()[0].setAngle(0);
+
+        /*for (SwerveModule module : swerveSystem.swerveDrive.getModules()) {
+            module.setAngle(90);
+        }*/
+        CommandScheduler.getInstance().schedule(new ResetTurretToPositionCommand(turretSubsystem));
+        CommandScheduler.getInstance().schedule(new ResetPitcherToPositionCommand(pitcherSystem));
+        CommandScheduler.getInstance().schedule(new TurretTrackHubCommand(turretSubsystem, gameField));
+        //CommandScheduler.getInstance().schedule(new MovePitcherToPosition(pitcherSystem,20));
+
+        //CommandScheduler.getInstance().schedule(new ShootAtRequiredSpeed(shooterSystem, 2000));
+        //CommandScheduler.getInstance().schedule(new FeedToShooterCommand(feederSubsystem));
+        //CommandScheduler.getInstance().schedule((new MovePitcherToPosition(pitcherSystem,0)));
+        operationController.y().onTrue(movePitcherToPosition);
 
     }
 
     @Override
     public void teleopPeriodic() {
-
-
+        double angle = pitcherSystem.translateSystemAngleToFiringAngle(pitcherSystem.calculateFiringAngleDegrees(gameField.getDistanceToHub(swerveSystem.getPose()) , 2000));
+        SmartDashboard.putNumber("ahh",angle);
     }
 
     @Override

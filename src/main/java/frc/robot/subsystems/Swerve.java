@@ -39,11 +39,11 @@ public class Swerve extends SubsystemBase {
             throw new RuntimeException(e);
         }
 
-        swerveDrive.setHeadingCorrection(true);
-        swerveDrive.setCosineCompensator(true);
+        swerveDrive.setHeadingCorrection(false);
+        swerveDrive.setCosineCompensator(false);
         swerveDrive.setAngularVelocityCompensation(false, false, 0.01);
-        swerveDrive.setModuleEncoderAutoSynchronize(true, 1);
-        swerveDrive.setAutoCenteringModules(true);
+        swerveDrive.setModuleEncoderAutoSynchronize(false, 1);
+        swerveDrive.setAutoCenteringModules(false);
         swerveDrive.setModuleStateOptimization(true);
         swerveDrive.synchronizeModuleEncoders();
 

@@ -22,7 +22,7 @@ public class TurretTrackHubCommand extends Command {
     @Override
     public void execute() {
         double angle = gameField.calculateTurretAngleToHubDegrees();
-        turretSubsystem.moveToSetpoint(angle);
+        turretSubsystem.moveToSetpoint(-angle);
     }
 
     @Override

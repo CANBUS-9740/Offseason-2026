@@ -1,5 +1,6 @@
 package frc.robot.commands;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.PitcherSystem;
 
@@ -16,6 +17,7 @@ public class MovePitcherToPosition extends Command {
 
     @Override
     public void initialize() {
+        SmartDashboard.putBoolean("bitch", false);
         pitcherSystem.setPositionToPitch(targetAngleDegrees);
     }
 
@@ -25,7 +27,8 @@ public class MovePitcherToPosition extends Command {
 
     @Override
     public void end(boolean interrupted) {
-       pitcherSystem.stop();
+        SmartDashboard.putBoolean("bitch", true);
+        pitcherSystem.stop();
     }
 
     @Override

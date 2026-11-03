@@ -15,7 +15,7 @@ public class FeedToShooterCommand extends Command {
 
     @Override
     public void initialize() {
-        subsystem.set(RobotMap.FEEDER_VELOCITY_RPM);
+        subsystem.set(RobotMap.FEEDER_SPEED);
     }
 
     @Override

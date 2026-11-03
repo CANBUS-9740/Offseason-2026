@@ -5,6 +5,7 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.*;
 import com.revrobotics.spark.config.SparkFlexConfig;
+import com.revrobotics.spark.config.SparkMaxConfig;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Ultrasonic;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -14,20 +15,21 @@ import frc.robot.sim.ShooterSim;
 
 public class ShooterSystem extends SubsystemBase {
 
-    private final SparkFlex shootermotor;
+    private final SparkMax shootermotor;
     private final RelativeEncoder encoder;
     private final SparkClosedLoopController pidController;
     private Ultrasonic ultrasonic;
 
     private final ShooterSim sim;
     public ShooterSystem() {
-        SparkFlexConfig config = new SparkFlexConfig();
-        shootermotor = new SparkFlex(RobotMap.SHOOTER_MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
+        SparkMaxConfig config = new SparkMaxConfig();
+        shootermotor = new SparkMax(RobotMap.SHOOTER_MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
 
         config.closedLoop
                 .p(RobotMap.SHOOTER_PID.kP)
                 .i(RobotMap.SHOOTER_PID.kI)
-                .d(RobotMap.SHOOTER_PID.kD);
+                .d(RobotMap.SHOOTER_PID.kD)
+                .feedForward.kV(RobotMap.SHOOTER_KV);
 
         shootermotor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
         pidController = shootermotor.getClosedLoopController();
@@ -35,7 +37,7 @@ public class ShooterSystem extends SubsystemBase {
         ultrasonic = new Ultrasonic(RobotMap.SHOOTER_ULTRASONIC_ID, RobotMap.SHOOTER_ULTRASONIC_ECO_CHANNEL);
 
         if (RobotBase.isSimulation()) {
-            sim = new ShooterSim(shootermotor);
+            sim = null;//new ShooterSim(shootermotor);
         } else {
             sim = null;
         }

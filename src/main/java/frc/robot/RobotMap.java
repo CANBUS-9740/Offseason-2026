@@ -70,7 +70,7 @@ public class RobotMap {
 
 
     // turret
-    public static final int TURRET_MOTOR_ID = 76;
+    public static final int TURRET_MOTOR_ID = 22;
     public static final int TURRET_FORWARD_LIMIT_SWITCH_ID = 9;
     public static final double TURRET_GEAR_RATIO = 15;
     public static final double TURRET_MIN_ANGLE = -90;
@@ -86,15 +86,15 @@ public class RobotMap {
 
 
     // intake arm
-    public static final int INTAKE_ARM_MOTOR_ID = 45;
+    public static final int INTAKE_ARM_MOTOR_ID = 21;
 
     // intake collector
-    public static final int COLLECTOR_MOTOR_ID = 36;
+    public static final int COLLECTOR_MOTOR_ID = 16;
 
-    public static final int FEEDER_MOTOR_ID = 14;
+    public static final int FEEDER_MOTOR_ID = 15;
 
     // storage
-    public static final int STORAGE_MOTOR1_ID = 35;
+    public static final int STORAGE_MOTOR1_ID = 48;
 
     // ----------------- Operational
 
@@ -103,7 +103,7 @@ public class RobotMap {
     public static final double STORAGE_GENERAL_ROLLERS_FORWARD_HIGH_SPEED =  0.8;
 
     //turret
-    public static final PIDConstants TURRET_PID = new PIDConstants(0,0,0);
+    public static final PIDConstants TURRET_PID = new PIDConstants(0.03,0,0);
 
     // arm
     public static final double TOLERANCE_ARM_POSITION = 5;
@@ -119,11 +119,11 @@ public class RobotMap {
     public static final PIDConstants SWERVE_PATH_ROTATE_PID = new PIDConstants(3, 0, 0);
 
     //Pitcher System
-    public static final int PITCHER_MOTOR_ID = 20;
+    public static final int PITCHER_MOTOR_ID = 45;
     public static final double INITIAL_FIRING_ANGLE_DEGREES = 103.071 - 90;
     public static final int PITCHER_MIN_ANGLE_DEGREES = 0;
     public static final int PITCHER_MAX_ANGLE_DEGREES = 30;
-    public static final PIDConstants PITCHER_PID = new PIDConstants(0.06,0,0);// TRIPLE UNKNOWN THIS AMAZING!
+    public static final PIDConstants PITCHER_PID = new PIDConstants(0.07,0,0);
     public static final DCMotor SHOOTER_PITCHER_MOTOR = DCMotor.getNEO(1);
     public static final double PITCHER_MASS_KG = SHOOTER_WHEEL_MASS_KG*3 + SHOOTER_WHEEL_MASS_KG_SMALL*5 + SHOOTER_NEO_11_MASS_KG + SHOOTER_NEO_VORTEX_MASS_KG + TOTAL_SHOOTER_HEX_BORE_INCH_MASS_KG;
     public static final double PITCHER_LENGTH_M = 0.22;
@@ -131,8 +131,9 @@ public class RobotMap {
     public static final double PITCHER_GEAR_RATIO = 1.875015;
 
     //Shooter System
-    public static final int SHOOTER_MOTOR_ID = 8; //UNKNOWN
-    public static final PIDConstants SHOOTER_PID = new PIDConstants(0.005,0,0); // unknown for now
+    public static final int SHOOTER_MOTOR_ID = 36; //UNKNOWN
+    public static final PIDConstants SHOOTER_PID = new PIDConstants(0.002,0,0);
+    public static final double SHOOTER_KV = 0.0017;
     public static final double SHOOTER_WHEEL_RADIUS_METERS = 0.0381;
     public static final double SHOOTER_WHEEL_RADIUS_METERS_SMALL = 0.0254;
     public static final double MAX_SHOOTER_VELOCITY_RPM = Units.radiansPerSecondToRotationsPerMinute(DCMotor.getNeoVortex(1).freeSpeedRadPerSec);
@@ -141,11 +142,11 @@ public class RobotMap {
     public static final double SHOOTER_MOI = (1 / 2.0) * SHOOTER_WHEEL_MASS_KG * SHOOTER_WHEEL_RADIUS_METERS * SHOOTER_WHEEL_RADIUS_METERS;
     public static final Transform3d TURRET_POSE_ON_ROBOT = new Transform3d(0.370, 0,0.132, Rotation3d.kZero);
     public static final int SHOOTER_ULTRASONIC_ID = 0;
-    public static final int SHOOTER_ULTRASONIC_ECO_CHANNEL = 0;
+    public static final int SHOOTER_ULTRASONIC_ECO_CHANNEL = 1;
     public static final double SHOOTER_ULTRASONIC_MIN_DIS_MM = 0;
     public static final int SHOOTER_TIMER_MAX_TIME = 0;
 
     // feeder system
-    public static final double FEEDER_VELOCITY_RPM = 0; //unknown
+    public static final double FEEDER_SPEED = 0.5; //unknown
 
 }

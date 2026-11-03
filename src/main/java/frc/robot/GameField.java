@@ -66,7 +66,7 @@ public class GameField {
     }
 
     public double getDistanceToHub(Pose2d pose) {
-        Pose2d hubPose = RobotMap.RED_HUB_POSE;
-        return 0;
+        Translation2d hubPosition = hubPosition();
+        return Math.sqrt(Math.pow(hubPosition.getX() - pose.getX(), 2) + Math.pow(hubPosition.getY() - pose.getY(), 2));
     }
 }

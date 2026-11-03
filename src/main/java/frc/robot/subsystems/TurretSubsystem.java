@@ -29,21 +29,15 @@ public class TurretSubsystem extends SubsystemBase {
         SparkMaxConfig config = new SparkMaxConfig();
         forwardLimitSwitch = new DigitalInput(RobotMap.TURRET_FORWARD_LIMIT_SWITCH_ID);
 
-        config.closedLoop
-                .p(0)
-                .i(0)
-                .d(0);
-
         config.limitSwitch
                 .forwardLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotor)
                 .forwardLimitSwitchType(LimitSwitchConfig.Type.kNormallyOpen)
                 .reverseLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotor)
                 .reverseLimitSwitchType(LimitSwitchConfig.Type.kNormallyOpen);
-
-        config.closedLoop.pid(RobotMap.TURRET_PID.kP,RobotMap.TURRET_PID.kI,RobotMap.TURRET_PID.kD);
+        config.closedLoop.pid(RobotMap.TURRET_PID.kP,RobotMap.TURRET_PID.kI,RobotMap.TURRET_PID.kD)
+                .feedbackSensor(FeedbackSensor.kPrimaryEncoder);
         config.idleMode(SparkBaseConfig.IdleMode.kBrake);
-        config.encoder.positionConversionFactor(1 / RobotMap.TURRET_GEAR_RATIO);
-        config.encoder.velocityConversionFactor(1 / RobotMap.TURRET_GEAR_RATIO);
+        config.encoder.positionConversionFactor(5.740363).velocityConversionFactor(1);
 
         motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
 
@@ -63,8 +57,7 @@ public class TurretSubsystem extends SubsystemBase {
 
     public void moveToSetpoint(double angleDegrees) {
         // configure the wanted setpoint to start the PID loop
-        double setpoint = angleDegrees / 360.0;
-        pidController.setSetpoint(setpoint, SparkBase.ControlType.kPosition);
+        pidController.setSetpoint(angleDegrees, SparkBase.ControlType.kPosition);
     }
 
     public void setMotor(double speed){
@@ -76,7 +69,7 @@ public class TurretSubsystem extends SubsystemBase {
     }
 
     public boolean isForwardLimitSwitch(){
-        return forwardLimitSwitch.get();
+        return false; //return forwardLimitSwitch.get();
     }
 
     public boolean isHardForwardLimitSwitch() {
@@ -88,7 +81,7 @@ public class TurretSubsystem extends SubsystemBase {
     }
 
     public double getPositionDegrees(){
-        return encoder.getPosition() * 360;
+        return encoder.getPosition();
     }
 
     public boolean isAtPosition(double angleDegrees) {
