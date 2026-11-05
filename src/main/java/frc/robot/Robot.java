@@ -153,9 +153,12 @@ public class Robot extends TimedRobot {
         Pose2d turret = new Pose2d(pose.getTranslation(), Rotation2d.fromDegrees(turretToHub));
         swerveSystem.getField().getObject("TurretToHub").setPose(turret);
 
+        double distance = gameField.getDistanceToHub(swerveSystem.getPose());
+        double angle = pitcherSystem.calculateFiringAngleDegrees(distance, 2000);
         SmartDashboard.putNumber("postionHUB",turretToHub);
-        SmartDashboard.putNumber("DistanceToHub", gameField.getDistanceToHub(swerveSystem.getPose()));
-        SmartDashboard.putNumber("ShootAngle", pitcherSystem.calculateFiringAngleDegrees(gameField.getDistanceToHub(swerveSystem.getPose()), 5000));
+        SmartDashboard.putNumber("DistanceToHub", distance);
+        SmartDashboard.putNumber("ShootAngle", angle);
+        SmartDashboard.putNumber("PitcherAngle", pitcherSystem.translateFiringAngleToSystemAngle(angle));
     }
 
     @Override
@@ -183,6 +186,8 @@ public class Robot extends TimedRobot {
 
     }
 
+    double pitch, speed;
+
     @Override
     public void teleopInit() {
         //swerveSystem.drive(new ChassisSpeeds(0.5, 0, 0));
@@ -191,22 +196,40 @@ public class Robot extends TimedRobot {
         /*for (SwerveModule module : swerveSystem.swerveDrive.getModules()) {
             module.setAngle(90);
         }*/
-        CommandScheduler.getInstance().schedule(new ResetTurretToPositionCommand(turretSubsystem));
-        CommandScheduler.getInstance().schedule(new ResetPitcherToPositionCommand(pitcherSystem));
-        CommandScheduler.getInstance().schedule(new TurretTrackHubCommand(turretSubsystem, gameField));
+        //CommandScheduler.getInstance().schedule(new ResetTurretToPositionCommand(turretSubsystem));
+        //CommandScheduler.getInstance().schedule(new ResetPitcherToPositionCommand(pitcherSystem));
+        //CommandScheduler.getInstance().schedule(new TurretTrackHubCommand(turretSubsystem, gameField));
         //CommandScheduler.getInstance().schedule(new MovePitcherToPosition(pitcherSystem,20));
 
         //CommandScheduler.getInstance().schedule(new ShootAtRequiredSpeed(shooterSystem, 2000));
         //CommandScheduler.getInstance().schedule(new FeedToShooterCommand(feederSubsystem));
         //CommandScheduler.getInstance().schedule((new MovePitcherToPosition(pitcherSystem,0)));
-        operationController.y().onTrue(movePitcherToPosition);
 
+        shooterSystem.stop();
+        pitcherSystem.stop();
+
+        SmartDashboard.putNumber("TESTSetPitcherAngle", 0);
+        SmartDashboard.putNumber("TESTSetShootSpeed", 0);
+        pitch = speed = 0;
     }
 
     @Override
     public void teleopPeriodic() {
-        double angle = pitcherSystem.translateSystemAngleToFiringAngle(pitcherSystem.calculateFiringAngleDegrees(gameField.getDistanceToHub(swerveSystem.getPose()) , 2000));
-        SmartDashboard.putNumber("ahh",angle);
+        SmartDashboard.putNumber("TESTPitcherAngle", pitcherSystem.getPositionDegrees());
+        SmartDashboard.putNumber("TESTShootSpeed", shooterSystem.getVelocityRPM());
+
+        double pitch = SmartDashboard.getNumber("TESTSetPitcherAngle", 0);
+        double speed = SmartDashboard.getNumber("TESTSetShootSpeed", 0);
+
+        if (this.pitch != pitch) {
+            this.pitch = pitch;
+            pitcherSystem.setPositionToPitch(pitch);
+        }
+
+        if (this.speed != speed) {
+            this.speed = speed;
+            shooterSystem.setRotateAtVelocity(speed);
+        }
     }
 
     @Override

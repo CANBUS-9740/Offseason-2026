@@ -18,7 +18,7 @@ public class RobotMap {
 
     // ----------------- Field info
 
-    public static final double HUB_HEIGHT_METERS = Units.inchesToMeters(104);
+    public static final double HUB_HEIGHT_METERS = Units.inchesToMeters(72);
     public static final Pose2d RED_HUB_POSE = new Pose2d(11.862321, 4.036290, Rotation2d.kZero);
 
 
@@ -140,7 +140,7 @@ public class RobotMap {
     public static final DCMotor SHOOTER_MOTOR = DCMotor.getNeoVortex(1);
     public static final double SHOOTER_GEAR_RATIO = 1;
     public static final double SHOOTER_MOI = (1 / 2.0) * SHOOTER_WHEEL_MASS_KG * SHOOTER_WHEEL_RADIUS_METERS * SHOOTER_WHEEL_RADIUS_METERS;
-    public static final Transform3d TURRET_POSE_ON_ROBOT = new Transform3d(0.370, 0,0.132, Rotation3d.kZero);
+    public static final Transform3d  TURRET_POSE_ON_ROBOT = new Transform3d(0.370, 0,0.132, Rotation3d.kZero);
     public static final int SHOOTER_ULTRASONIC_ID = 0;
     public static final int SHOOTER_ULTRASONIC_ECO_CHANNEL = 1;
     public static final double SHOOTER_ULTRASONIC_MIN_DIS_MM = 0;

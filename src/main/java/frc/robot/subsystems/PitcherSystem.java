@@ -89,16 +89,12 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public double calculateFiringAngleDegrees(double distanceMeters, double firingVelocityRpm) {
-
         double V = ((firingVelocityRpm*Math.PI*0.0508)/60+(firingVelocityRpm*Math.PI*0.0254)/60)/2;
         double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getZ();
-        double a = (-9.81 * distanceMeters * distanceMeters) / (2 * V*V);
-
-        double b = distanceMeters;
-        double c = a - targetHeightMeters;
+        double a = (9.81 * distanceMeters * distanceMeters) / (2 * V*V);
+        double b = -distanceMeters;
+        double c = a + targetHeightMeters;
         double discriminant = Math.pow(b, 2) - (4 * a * c);
-
-
 
         double tanRoot1 = (-b + Math.sqrt(discriminant)) / (2 * a);
         double tanRoot2 = (-b - Math.sqrt(discriminant)) / (2 * a);
@@ -108,7 +104,8 @@ public class PitcherSystem extends SubsystemBase {
         double degrees1 = Math.toDegrees(radiant1);
         double degrees2 = Math.toDegrees(radiant2);
 
-        return translateFiringAngleToSystemAngle(Math.max(degrees1, degrees2));
+        // return translateFiringAngleToSystemAngle(Math.max(degrees1, degrees2));
+        return Math.max(degrees1, degrees2);
     }
 
     public double translateFiringAngleToSystemAngle(double angle) {
