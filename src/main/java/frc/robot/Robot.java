@@ -69,12 +69,12 @@ public class Robot extends TimedRobot {
 
         limelight = new Limelight("limelight-forward");
 
-        gameField = new GameField(swerveSystem);
+        gameField = new GameField(swerve.System);
         pathplanner = new Pathplanner(swerveSystem);
 
         driverController = new CommandXboxController(0);
         operationController = new CommandXboxController(1);
-        driverController.x().onTrue(new InstantCommand(this::launchBall));
+//        driverController.x().onTrue(new InstantCommand(this::launchBall));
 
         swerveDriveCommand = new SwerveDriveCommand(swerveSystem, driverController, false);
         groupCommands = new GroupCommands(swerveSystem, intakeArmSystem, intakeCollectorSystem, storageSystem, gameField, shooterSystem, pitcherSystem ,turretSubsystem);
@@ -152,13 +152,6 @@ public class Robot extends TimedRobot {
         Pose2d pose = swerveSystem.getPose();
         Pose2d turret = new Pose2d(pose.getTranslation(), Rotation2d.fromDegrees(turretToHub));
         swerveSystem.getField().getObject("TurretToHub").setPose(turret);
-
-        double distance = gameField.getDistanceToHub(swerveSystem.getPose());
-        double angle = pitcherSystem.calculateFiringAngleDegrees(distance, 2000);
-        SmartDashboard.putNumber("postionHUB",turretToHub);
-        SmartDashboard.putNumber("DistanceToHub", distance);
-        SmartDashboard.putNumber("ShootAngle", angle);
-        SmartDashboard.putNumber("PitcherAngle", pitcherSystem.translateFiringAngleToSystemAngle(angle));
     }
 
     @Override
@@ -205,12 +198,8 @@ public class Robot extends TimedRobot {
         //CommandScheduler.getInstance().schedule(new FeedToShooterCommand(feederSubsystem));
         //CommandScheduler.getInstance().schedule((new MovePitcherToPosition(pitcherSystem,0)));
 
-        shooterSystem.stop();
-        pitcherSystem.stop();
 
-        SmartDashboard.putNumber("TESTSetPitcherAngle", 0);
-        SmartDashboard.putNumber("TESTSetShootSpeed", 0);
-        pitch = speed = 0;
+
     }
 
     @Override
@@ -230,6 +219,12 @@ public class Robot extends TimedRobot {
             this.speed = speed;
             shooterSystem.setRotateAtVelocity(speed);
         }
+
+        double distance = gameField.getDistanceToHub(swerveSystem.getPose());
+        double angle = pitcherSystem.calculateFiringAngleDegrees(distance, speed);
+        SmartDashboard.putNumber("TESTDistanceToHub", distance);
+        SmartDashboard.putNumber("TESTShootAngle", angle);
+        SmartDashboard.putNumber("TESTPitcherAngle", pitcherSystem.translateFiringAngleToSystemAngle(angle));
     }
 
     @Override
@@ -257,12 +252,18 @@ public class Robot extends TimedRobot {
 
     @Override
     public void testInit() {
-
+//        SmartDashboard.putNumber("TESTSetShootSpeed", 0);
+//        SmartDashboard.putNumber("TESTDistance", 0);
     }
 
     @Override
     public void testPeriodic() {
-
+//        double distance = SmartDashboard.getNumber("TESTDistance", 0);
+//        double speed = SmartDashboard.getNumber("TESTSetShootSpeed", 0);
+//
+//        double angle = pitcherSystem.calculateFiringAngleDegrees(distance, speed);
+//        SmartDashboard.putNumber("TESTShootAngle", angle);
+//        SmartDashboard.putNumber("TESTPitcherAngle", pitcherSystem.translateFiringAngleToSystemAngle(angle));
     }
 
     @Override
@@ -270,13 +271,13 @@ public class Robot extends TimedRobot {
 
     }
 
-    public void launchBall() {
-        Pose3d robotPose = new Pose3d(swerveSystem.getPose());
-        Pose3d shootPose = robotPose.plus(RobotMap.TURRET_POSE_ON_ROBOT);
-        double firingAngleDegrees = pitcherSystem.translateSystemAngleToFiringAngle(pitcherSystem.getPositionDegrees());
-        double firingDirectionDegrees = turretSubsystem.getPositionDegrees();
-        double firingVelocityRpm = shooterSystem.getVelocityRPM();
-
-        ballSim.launchBall(shootPose.getTranslation(), firingDirectionDegrees, firingVelocityRpm, firingAngleDegrees);
-    }
+//    public void launchBall() {
+//        Pose3d robotPose = new Pose3d(swerveSystem.getPose());
+//        Pose3d shootPose = robotPose.plus(RobotMap.TURRET_POSE_ON_ROBOT);
+//        double firingAngleDegrees = pitcherSystem.translateSystemAngleToFiringAngle(pitcherSystem.getPositionDegrees());
+//        double firingDirectionDegrees = turretSubsystem.getPositionDegrees();
+//        double firingVelocityRpm = shooterSystem.getVelocityRPM();
+//
+//        ballSim.launchBall(shootPose.getTranslation(), firingDirectionDegrees, firingVelocityRpm, firingAngleDegrees);
+//    }
 }

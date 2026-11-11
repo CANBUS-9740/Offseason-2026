@@ -127,8 +127,8 @@ public class Swerve extends SubsystemBase {
         for (int i = 0; i < modules.length; i++) {
             final SparkMax angleMotor = (SparkMax) modules[i].getAngleMotor().getMotor();
             final TalonFX driveMotor = (TalonFX) modules[i].getDriveMotor().getMotor();
-            SmartDashboard.putNumber("Swerve" + i + "AngleMotorCurrent", angleMotor.getOutputCurrent());
-            SmartDashboard.putNumber("Swerve" + i + "DriveMotorCurrent", driveMotor.getSupplyCurrent().getValueAsDouble());
+            //SmartDashboard.putNumber("Swerve" + i + "AngleMotorCurrent", angleMotor.getOutputCurrent());
+            //SmartDashboard.putNumber("Swerve" + i + "DriveMotorCurrent", driveMotor.getSupplyCurrent().getValueAsDouble());
         }
     }
 }

@@ -90,7 +90,7 @@ public class PitcherSystem extends SubsystemBase {
 
     public double calculateFiringAngleDegrees(double distanceMeters, double firingVelocityRpm) {
         double V = ((firingVelocityRpm*Math.PI*0.0508)/60+(firingVelocityRpm*Math.PI*0.0254)/60)/2;
-        double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getZ();
+        double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getY();
         double a = (9.81 * distanceMeters * distanceMeters) / (2 * V*V);
         double b = -distanceMeters;
         double c = a + targetHeightMeters;
