@@ -40,13 +40,13 @@ public class PitcherSystem extends SubsystemBase {
                 .reverseLimitSwitchType(LimitSwitchConfig.Type.kNormallyOpen)
                 .reverseLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotor);
         config.idleMode(SparkBaseConfig.IdleMode.kBrake);
-        config.inverted(true);
+        config.inverted(false);
         pitchermotor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
 
         encoder = pitchermotor.getEncoder();
         pidController = pitchermotor.getClosedLoopController();
-        toplimitswitch = pitchermotor.getReverseLimitSwitch();
-        bottomlimitswitch = pitchermotor.getForwardLimitSwitch();
+        toplimitswitch = pitchermotor.getForwardLimitSwitch();
+        bottomlimitswitch = pitchermotor.getReverseLimitSwitch();
 
         if (RobotBase.isSimulation()) {
             sim = new PitcherSim(pitchermotor);
@@ -57,7 +57,7 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public void set(double speed) {
-        pitchermotor.set(-speed);
+        pitchermotor.set(speed);
     }
 
     public boolean isUp() {
@@ -69,7 +69,7 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public double getPositionDegrees() {
-        return -encoder.getPosition();
+        return encoder.getPosition();
     }
 
     public double getVelocityDegreesPerSecond() {
@@ -81,7 +81,7 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public void setPositionToPitch(double angleDegrees) {
-        pidController.setSetpoint(-angleDegrees, SparkMax.ControlType.kPosition);
+        pidController.setSetpoint(angleDegrees, SparkMax.ControlType.kPosition);
     }
 
     public void stop() {
@@ -90,7 +90,7 @@ public class PitcherSystem extends SubsystemBase {
 
     public double calculateFiringAngleDegrees(double distanceMeters, double firingVelocityRpm) {
         double V = ((firingVelocityRpm*Math.PI*0.0508)/60+(firingVelocityRpm*Math.PI*0.0254)/60)/2;
-        double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getY();
+        double targetHeightMeters = RobotMap.HUB_HEIGHT_METERS - RobotMap.TURRET_POSE_ON_ROBOT.getZ();
         double a = (9.81 * distanceMeters * distanceMeters) / (2 * V*V);
         double b = -distanceMeters;
         double c = a + targetHeightMeters;
@@ -131,6 +131,6 @@ public class PitcherSystem extends SubsystemBase {
     }
 
     public void setPosition(double angleDegrees) {
-        encoder.setPosition(-angleDegrees);
+        encoder.setPosition(angleDegrees);
     }
 }

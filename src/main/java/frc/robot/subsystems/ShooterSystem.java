@@ -28,9 +28,9 @@ public class ShooterSystem extends SubsystemBase {
         config.closedLoop
                 .p(RobotMap.SHOOTER_PID.kP)
                 .i(RobotMap.SHOOTER_PID.kI)
-                .d(RobotMap.SHOOTER_PID.kD)
-                .feedForward.kV(RobotMap.SHOOTER_KV);
-
+                .d(RobotMap.SHOOTER_PID.kD);
+                //.feedForward.kV(RobotMap.SHOOTER_KV);
+        config.inverted(false);
         shootermotor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
         pidController = shootermotor.getClosedLoopController();
         encoder = shootermotor.getEncoder();

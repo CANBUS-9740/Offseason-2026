@@ -47,7 +47,7 @@ public class GameField {
         double beta = startPose.getRotation().getDegrees();
         double target = alpha - beta;
 
-        return target % 360; // MathUtil.inputModulus(target,RobotMap.TURRET_MIN_ANGLE, RobotMap.TURRET_MAX_ANGLE);
+        return  MathUtil.inputModulus(target,RobotMap.TURRET_MIN_ANGLE, RobotMap.TURRET_MAX_ANGLE);
     }
 
     public Pair<Double, Double> calculateTurretAndSwerveAnglesToHubDegrees(Pose2d robotPose) {

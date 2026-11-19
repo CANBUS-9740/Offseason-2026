@@ -123,7 +123,7 @@ public class RobotMap {
     public static final double INITIAL_FIRING_ANGLE_DEGREES = 103.071 - 90;
     public static final int PITCHER_MIN_ANGLE_DEGREES = 0;
     public static final int PITCHER_MAX_ANGLE_DEGREES = 30;
-    public static final PIDConstants PITCHER_PID = new PIDConstants(0.07,0,0);
+    public static final PIDConstants PITCHER_PID = new PIDConstants(0.02,0,0);
     public static final DCMotor SHOOTER_PITCHER_MOTOR = DCMotor.getNEO(1);
     public static final double PITCHER_MASS_KG = SHOOTER_WHEEL_MASS_KG*3 + SHOOTER_WHEEL_MASS_KG_SMALL*5 + SHOOTER_NEO_11_MASS_KG + SHOOTER_NEO_VORTEX_MASS_KG + TOTAL_SHOOTER_HEX_BORE_INCH_MASS_KG;
     public static final double PITCHER_LENGTH_M = 0.22;
@@ -131,7 +131,7 @@ public class RobotMap {
     public static final double PITCHER_GEAR_RATIO = 1.875015;
 
     //Shooter System
-    public static final int SHOOTER_MOTOR_ID = 36; //UNKNOWN
+    public static final int SHOOTER_MOTOR_ID = 50; //UNKNOWN
     public static final PIDConstants SHOOTER_PID = new PIDConstants(0.002,0,0);
     public static final double SHOOTER_KV = 0.0017;
     public static final double SHOOTER_WHEEL_RADIUS_METERS = 0.0381;
