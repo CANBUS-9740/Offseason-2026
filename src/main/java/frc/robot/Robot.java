@@ -45,7 +45,15 @@ public class Robot extends TimedRobot {
     private Command stopCollectCommand;
     private boolean isCollecting = false;
     private Command waitUntilNoMoreBallsToShooterCommand;
+
+
     private MovePitcherToPosition movePitcherToPosition;
+    private IntakeCollectCommand intakeCollectCommand;
+    private ShootAtRequiredSpeed shootAtRequiredSpeed;
+    private IntakeDownCarefullyCommand intakeDownCarefullyCommand;
+    private IntakeTargetPositionUpCommand intakeTargetPositionUpCommand;
+
+
     private BallSim ballSim;
 
     double pitch, speed;
@@ -62,7 +70,11 @@ public class Robot extends TimedRobot {
         feederSubsystem = new FeederSubsystem();
         interpolation = new ShootingInterpolation();
 
-        movePitcherToPosition = new MovePitcherToPosition(pitcherSystem, 20);
+        intakeCollectCommand = new IntakeCollectCommand(intakeCollectorSystem);
+        intakeDownCarefullyCommand = new IntakeDownCarefullyCommand(intakeArmSystem);
+        intakeTargetPositionUpCommand = new IntakeTargetPositionUpCommand(intakeArmSystem);
+
+
 
         if (RobotBase.isSimulation()) {
             ballSim = new BallSim(swerveSystem, gameField);
@@ -77,8 +89,10 @@ public class Robot extends TimedRobot {
 
         driverController = new CommandXboxController(0);
         operationController = new CommandXboxController(1);
-        driverController.x().onTrue(new InstantCommand(this::launchBall));
+        //driverController.x().onTrue(new InstantCommand(this::launchBall));
         driverController.rightBumper().toggleOnTrue(shootToHub());
+        driverController.leftTrigger().toggleOnTrue(intakeCollectCommand);
+        driverController.x().onTrue(intakeTargetPositionUpCommand);
 
         swerveDriveCommand = new SwerveDriveCommand(swerveSystem, driverController, false);
         groupCommands = new GroupCommands(swerveSystem, intakeArmSystem, intakeCollectorSystem, storageSystem, gameField, shooterSystem, pitcherSystem, turretSubsystem);
@@ -229,19 +243,34 @@ public class Robot extends TimedRobot {
     }
 
     private Command shootToHub() {
-        return Commands.defer(()-> {
-            double distance = gameField.getDistanceToHub(swerveSystem.getPose());
-            ShootingInterpolation.FiringSolution solution = interpolation.getFiringSolution(distance);
+        return Commands.defer(() -> {
+
+            System.out.println("SHOOT COMMAND STARTED");
+
+            double distance =
+                    gameField.getDistanceToHub(swerveSystem.getPose());
+
+            System.out.println("DISTANCE: " + distance);
+
+            ShootingInterpolation.FiringSolution solution =
+                    interpolation.getFiringSolution(distance);
+
+            System.out.println("ANGLE: " + solution.angleDegrees);
+            System.out.println("SPEED: " + solution.speedRpm);
+
             return new ParallelCommandGroup(
                     new ParallelCommandGroup(
-                            new MovePitcherToPosition(pitcherSystem, solution.angleDegrees),
-                            new ShootAtRequiredSpeed(shooterSystem, solution.speedRpm)
+                            new MovePitcherToPosition(
+                                    pitcherSystem, solution.angleDegrees),
+                            new ShootAtRequiredSpeed(
+                                    shooterSystem, solution.speedRpm)
                     ),
                     new SequentialCommandGroup(
                             Commands.waitSeconds(1),
                             new FeedToShooterCommand(feederSubsystem)
                     )
             );
+
         }, Set.of(pitcherSystem, shooterSystem, feederSubsystem));
     }
 }
