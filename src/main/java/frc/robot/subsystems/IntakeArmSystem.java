@@ -38,12 +38,12 @@ public class IntakeArmSystem extends SubsystemBase {
         config.absoluteEncoder
                 .zeroOffset(RobotMap.ARM_ENCODER_OFFSET)
                 .positionConversionFactor(1);
-        config.closedLoop.pid(RobotMap.ARM_PID.kP, RobotMap.ARM_PID.kI, RobotMap.ARM_PID.kD)
+        /*config.closedLoop.pid(RobotMap.ARM_PID.kP, RobotMap.ARM_PID.kI, RobotMap.ARM_PID.kD)
                 .positionWrappingEnabled(true)
                 .positionWrappingMinInput(0)
                 .positionWrappingMaxInput(1)
                 .feedbackSensor(FeedbackSensor.kAbsoluteEncoder);
-        config.closedLoop.feedForward.kCos(RobotMap.ARM_COS);
+        config.closedLoop.feedForward.kCos(RobotMap.ARM_COS);*/
         config.encoder
                 .positionConversionFactor(4)
                 .velocityConversionFactor(4);
@@ -69,19 +69,8 @@ public class IntakeArmSystem extends SubsystemBase {
     }
 
     public double getPositionDegrees() {
-        return encoder.getPosition() * 360;
-    }
-
-    public double getPositionRaw() {
-        return encoder.getPosition();
-    }
-
-    public void setPositionRaw(boolean bottom) {
-        if (bottom) {
-            motor.getClosedLoopController().setSetpoint(0.03, SparkBase.ControlType.kPosition, ClosedLoopSlot.kSlot0);
-        } else {
-            motor.getClosedLoopController().setSetpoint(0.25, SparkBase.ControlType.kPosition, ClosedLoopSlot.kSlot0);
-        }
+        // return encoder.getPosition() * 360;
+        return relativeEncoder.getPosition();
     }
 
     public void move(double speed) {
@@ -89,7 +78,8 @@ public class IntakeArmSystem extends SubsystemBase {
     }
 
     public void setTargetPosition(double positionDegrees) {
-        motor.getClosedLoopController().setSetpoint(positionDegrees / 360, SparkBase.ControlType.kPosition);
+        //motor.getClosedLoopController().setSetpoint(positionDegrees / 360, SparkBase.ControlType.kPosition);
+        motor.getClosedLoopController().setSetpoint(positionDegrees, SparkBase.ControlType.kPosition);
     }
 
     public void stop() {

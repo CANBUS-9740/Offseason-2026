@@ -69,4 +69,10 @@ public class GameField {
         Translation2d hubPosition = hubPosition();
         return Math.sqrt(Math.pow(hubPosition.getX() - pose.getX(), 2) + Math.pow(hubPosition.getY() - pose.getY(), 2));
     }
+
+    public double getDistanceToAlliance(Pose2d pose) {
+        DriverStation.Alliance alliance = DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue);
+        Translation2d translation = alliance == DriverStation.Alliance.Blue ? new Translation2d(2.5, pose.getY()) : new Translation2d(14, pose.getY());
+        return Math.sqrt(Math.pow(translation.getX() - pose.getX(), 2) + Math.pow(translation.getY() - pose.getY(), 2));
+    }
 }

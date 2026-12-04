@@ -5,6 +5,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Encoder;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -52,7 +53,10 @@ public class Robot extends TimedRobot {
     private ShootAtRequiredSpeed shootAtRequiredSpeed;
     private IntakeDownCarefullyCommand intakeDownCarefullyCommand;
     private IntakeTargetPositionUpCommand intakeTargetPositionUpCommand;
+    private TurretTrackHubCommand turretTrackHubCommand;
+    private StorageFeedToShooterCommand storageFeedToShooterCommand;
 
+    Encoder encoder;
 
     private BallSim ballSim;
 
@@ -73,8 +77,11 @@ public class Robot extends TimedRobot {
         intakeCollectCommand = new IntakeCollectCommand(intakeCollectorSystem);
         intakeDownCarefullyCommand = new IntakeDownCarefullyCommand(intakeArmSystem);
         intakeTargetPositionUpCommand = new IntakeTargetPositionUpCommand(intakeArmSystem);
+        turretTrackHubCommand = new TurretTrackHubCommand(turretSubsystem,gameField);
+        storageFeedToShooterCommand = new StorageFeedToShooterCommand(storageSystem);
 
-
+        encoder = new Encoder(1, 2);
+        encoder.setDistancePerPulse(1 / 2048.0);
 
         if (RobotBase.isSimulation()) {
             ballSim = new BallSim(swerveSystem, gameField);
@@ -93,12 +100,16 @@ public class Robot extends TimedRobot {
         driverController.rightBumper().toggleOnTrue(shootToHub());
         driverController.leftTrigger().toggleOnTrue(intakeCollectCommand);
         driverController.x().onTrue(intakeTargetPositionUpCommand);
+        driverController.b().onTrue(intakeDownCarefullyCommand);
+        driverController.y().onTrue(storageFeedToShooterCommand);
 
-        swerveDriveCommand = new SwerveDriveCommand(swerveSystem, driverController, false);
+        swerveDriveCommand = new SwerveDriveCommand(swerveSystem, driverController, true);
         groupCommands = new GroupCommands(swerveSystem, intakeArmSystem, intakeCollectorSystem, storageSystem, gameField, shooterSystem, pitcherSystem, turretSubsystem);
 
         swerveSystem.setDefaultCommand(swerveDriveCommand);
         turretSubsystem.setDefaultCommand(new TurretTrackHubCommand(turretSubsystem, gameField));
+
+        SmartDashboard.putNumber("mmmm",interpolation.getFiringSolution(3.02).speedRpm);
 
         CommandScheduler.getInstance().onCommandInitialize((command) -> {
             System.out.printf("CMD INIT %s %s\n", command.getName(), command.getClass().getName());
@@ -140,6 +151,9 @@ public class Robot extends TimedRobot {
         Pose2d pose = swerveSystem.getPose();
         Pose2d turret = new Pose2d(pose.getTranslation(), Rotation2d.fromDegrees(turretToHub));
         swerveSystem.getField().getObject("TurretToHub").setPose(turret);
+
+        SmartDashboard.putNumber("EncoderAB", encoder.get());
+        SmartDashboard.putNumber("EncoderABRate", encoder.getRate() * 60);
     }
 
     @Override
@@ -182,6 +196,7 @@ public class Robot extends TimedRobot {
 
     @Override
     public void autonomousInit() {
+
         Command auto = autoChooser.getSelected();
         if (auto != null) {
             CommandScheduler.getInstance().schedule(auto);
@@ -244,33 +259,42 @@ public class Robot extends TimedRobot {
 
     private Command shootToHub() {
         return Commands.defer(() -> {
-
             System.out.println("SHOOT COMMAND STARTED");
-
             double distance =
                     gameField.getDistanceToHub(swerveSystem.getPose());
-
-            System.out.println("DISTANCE: " + distance);
-
-            ShootingInterpolation.FiringSolution solution =
-                    interpolation.getFiringSolution(distance);
-
-            System.out.println("ANGLE: " + solution.angleDegrees);
-            System.out.println("SPEED: " + solution.speedRpm);
-
-            return new ParallelCommandGroup(
-                    new ParallelCommandGroup(
-                            new MovePitcherToPosition(
-                                    pitcherSystem, solution.angleDegrees),
-                            new ShootAtRequiredSpeed(
-                                    shooterSystem, solution.speedRpm)
-                    ),
-                    new SequentialCommandGroup(
-                            Commands.waitSeconds(1),
-                            new FeedToShooterCommand(feederSubsystem)
-                    )
-            );
-
+            return shootTo(distance);
         }, Set.of(pitcherSystem, shooterSystem, feederSubsystem));
+    }
+
+    private Command shootToAlliance() {
+        return Commands.defer(() -> {
+            System.out.println("SHOOT COMMAND STARTED");
+            double distance = gameField.getDistanceToAlliance(swerveSystem.getPose());
+            return shootTo(distance);
+        }, Set.of(pitcherSystem, shooterSystem, feederSubsystem));
+    }
+
+    public Command shootTo(double distance) {
+        System.out.println("DISTANCE: " + distance);
+        SmartDashboard.putNumber("DISTANCE",distance);
+
+        ShootingInterpolation.FiringSolution solution =
+                interpolation.getFiringSolution(distance);
+
+        System.out.println("ANGLE: " + solution.angleDegrees);
+        SmartDashboard.putNumber("SPEED" , solution.speedRpm);
+
+        return new ParallelCommandGroup(
+                new ParallelCommandGroup(
+                        new MovePitcherToPosition(
+                                pitcherSystem, solution.angleDegrees),
+                        new ShootAtRequiredSpeed(
+                                shooterSystem, solution.speedRpm)
+                ),
+                new SequentialCommandGroup(
+                        Commands.waitSeconds(1),
+                        new FeedToShooterCommand(feederSubsystem)
+                )
+        );
     }
 }

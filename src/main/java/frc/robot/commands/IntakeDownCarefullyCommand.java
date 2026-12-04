@@ -15,7 +15,7 @@ public class IntakeDownCarefullyCommand extends Command {
 
     @Override
     public void initialize() {
-        intakeArmSystem.set(-0.2);
+        intakeArmSystem.set(-0.5);
     }
 
     @Override

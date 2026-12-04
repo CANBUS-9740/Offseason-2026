@@ -5,7 +5,7 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.*;
 import com.revrobotics.spark.config.SparkFlexConfig;
-import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkFlexConfig;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Ultrasonic;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -15,15 +15,15 @@ import frc.robot.sim.ShooterSim;
 
 public class ShooterSystem extends SubsystemBase {
 
-    private final SparkMax shootermotor;
+    private final SparkFlex shootermotor;
     private final RelativeEncoder encoder;
     private final SparkClosedLoopController pidController;
     private Ultrasonic ultrasonic;
 
     private final ShooterSim sim;
     public ShooterSystem() {
-        SparkMaxConfig config = new SparkMaxConfig();
-        shootermotor = new SparkMax(RobotMap.SHOOTER_MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
+        SparkFlexConfig config = new SparkFlexConfig();
+        shootermotor = new SparkFlex(RobotMap.SHOOTER_MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
 
         config.closedLoop
                 .p(RobotMap.SHOOTER_PID.kP)

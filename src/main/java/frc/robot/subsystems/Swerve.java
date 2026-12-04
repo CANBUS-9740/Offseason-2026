@@ -10,6 +10,7 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -29,6 +30,7 @@ import java.io.IOException;
 
 public class Swerve extends SubsystemBase {
     public final SwerveDrive swerveDrive;
+    private double minA = 360,minY=30,minX=30,maxA=0,maxY=0,maxX=0;
 
     public Swerve() {
         SwerveDriveTelemetry.verbosity = SwerveDriveTelemetry.TelemetryVerbosity.INFO;
@@ -49,10 +51,32 @@ public class Swerve extends SubsystemBase {
 
         autoBuilderConfiguration();
 
+
+        swerveDrive.setVisionMeasurementStdDevs(VecBuilder.fill(0.325293,1.711847,Math.toRadians(48)));
+
+
         SmartDashboard.putData("Field", getField());
     }
 
     public void addVisionMeasurement(LimelightHelpers.PoseEstimate poseEstimate) {
+        if(poseEstimate.pose.getX() < minX){
+            minX = poseEstimate.pose.getX();
+        }
+        if(poseEstimate.pose.getY() < minY){
+            minY = poseEstimate.pose.getY();
+        }
+        if(poseEstimate.pose.getX() > maxX){
+            maxX = poseEstimate.pose.getX();
+        }
+        if(poseEstimate.pose.getY() > maxY){
+            maxY = poseEstimate.pose.getY();
+        }
+        if(poseEstimate.pose.getRotation().getDegrees() > maxA){
+            maxA = poseEstimate.pose.getRotation().getDegrees();
+        }
+        if(poseEstimate.pose.getRotation().getDegrees() < minA){
+            minA = poseEstimate.pose.getRotation().getDegrees();
+        }
         swerveDrive.addVisionMeasurement(poseEstimate.pose, poseEstimate.timestampSeconds);
     }
 
@@ -130,5 +154,11 @@ public class Swerve extends SubsystemBase {
             //SmartDashboard.putNumber("Swerve" + i + "AngleMotorCurrent", angleMotor.getOutputCurrent());
             //SmartDashboard.putNumber("Swerve" + i + "DriveMotorCurrent", driveMotor.getSupplyCurrent().getValueAsDouble());
         }
+
+        SmartDashboard.putNumber("diffX",maxX-minX);
+        SmartDashboard.putNumber("diffY",maxY-minY);
+        SmartDashboard.putNumber("maxA",maxA);
+
+        SmartDashboard.putNumber("minA",minA);
     }
 }
