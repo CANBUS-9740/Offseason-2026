@@ -99,7 +99,7 @@ public class RobotMap {
     // ----------------- Operational
 
     // collector
-    public static final double COLLECTOR_SPEED =  0.7 ;//0.85;
+    public static final double COLLECTOR_SPEED =  0.9 ;//0.85;
     public static final double STORAGE_GENERAL_ROLLERS_FORWARD_HIGH_SPEED =  0.8;
 
     //turret

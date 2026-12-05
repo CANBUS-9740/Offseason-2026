@@ -7,6 +7,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.subsystems.Swerve;
 
 public class GameField {
@@ -45,9 +46,15 @@ public class GameField {
 
         double alpha = Math.toDegrees(Math.atan2(front, nextTo));
         double beta = startPose.getRotation().getDegrees();
+        if (beta < 0) {
+            beta += 360;
+        }
         double target = alpha - beta;
-
-        return  MathUtil.inputModulus(target,RobotMap.TURRET_MIN_ANGLE, RobotMap.TURRET_MAX_ANGLE);
+        target = -target;
+        if (target > 180) {
+            target = -(360 - target);
+        }
+        return MathUtil.clamp(target, RobotMap.TURRET_MIN_ANGLE, RobotMap.TURRET_MAX_ANGLE);
     }
 
     public Pair<Double, Double> calculateTurretAndSwerveAnglesToHubDegrees(Pose2d robotPose) {

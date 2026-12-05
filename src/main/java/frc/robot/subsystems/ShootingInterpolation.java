@@ -19,9 +19,9 @@ public class ShootingInterpolation {
     private final UnivariateFunction speedFunction;
 
     public ShootingInterpolation() {
-        double[] distances = new double[]{ 2.1, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.2 };
-        double[] angles = new double[]{ 0, 5, 10, 15, 20, 2, 5, 7 };
-        double[] speeds = new double[]{ 1500, 1500, 1500, 1500, 1500, 2000, 2000, 2000 };
+        double[] distances = new double[]{ 2.1, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.2,4.5,4.8,5.1 };
+        double[] angles = new double[]{ 0, 5, 10, 15, 20, 2, 5, 7,7 ,9,12};
+        double[] speeds = new double[]{ 1500, 1500, 1500, 1500, 1500, 2000, 2000, 2000,2000,2000,2000 };
 
         LinearInterpolator interpolator = new LinearInterpolator();
         angleFunction = interpolator.interpolate(distances, angles);
@@ -31,6 +31,7 @@ public class ShootingInterpolation {
     public FiringSolution getFiringSolution(double distance) {
         double angle = angleFunction.value(distance);
         double speed = speedFunction.value(distance);
+
 
         return new FiringSolution(angle, speed);
     }

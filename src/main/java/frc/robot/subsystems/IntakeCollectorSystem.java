@@ -22,6 +22,7 @@ public class IntakeCollectorSystem extends SubsystemBase {
         motor = new SparkMax(RobotMap.COLLECTOR_MOTOR_ID, SparkLowLevel.MotorType.kBrushless);
         SparkMaxConfig config = new SparkMaxConfig();
         config.inverted(true).idleMode(SparkBaseConfig.IdleMode.kCoast);
+        config.smartCurrentLimit(30, 50);
         motor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
 
         if (RobotBase.isSimulation()) {

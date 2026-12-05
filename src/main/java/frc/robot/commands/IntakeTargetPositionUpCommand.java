@@ -18,7 +18,7 @@ public class IntakeTargetPositionUpCommand extends Command {
 
     @Override
     public void initialize() {
-        intakeArmSystem.set(0.5);
+        intakeArmSystem.set(0.7);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class IntakeTargetPositionUpCommand extends Command {
 
     @Override
     public boolean isFinished() {
-        return intakeArmSystem.getPositionDegrees() >= 94;
+        return intakeArmSystem.getPositionDegrees() >= 72;
     }
 
     @Override
